@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Results — The Golden Guide</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <style>
+    .results{display:grid;grid-template-columns: 420px 1fr; gap: 14px; padding: 18px 0 36px}
+    .list{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;max-height: calc(100vh - 140px);display:flex;flex-direction:column}
+    .list-header{padding:12px 14px;border-bottom:1px solid #f1f5f9}
+    .list-scroll{overflow:auto}
+    .list-item{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:10px 12px;border-bottom:1px solid #f1f5f9;cursor:pointer}
+    .list-item:hover{background:#f9fafb}
+    .list-item img{width:100%;height:86px;object-fit:cover;border-radius:8px}
+    #map{height: calc(100vh - 140px);border:1px solid #e5e7eb;border-radius:14px}
+    @media (max-width: 980px){ .results{grid-template-columns:1fr} #map{height:360px} }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-icon">🧭</span>
+        <span class="brand-name">The Golden Guide</span>
+      </a>
+      <nav class="main-nav">
+        <a href="providers.html">For Providers</a>
+        <a href="veterans.html">Veterans Guide</a>
+        <a href="fit.html">Help Finding the Right Fit for Me</a>
+        <a href="resources.html">Resources</a>
+        <a class="cta" href="signin.html">Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="list-header" style="margin-top:12px">
+      <strong id="resultsTitle">Care options</strong>
+      <div id="resultsSub" class="section-sub"></div>
+    </div>
+    <section class="results">
+      <aside class="list">
+        <div class="list-scroll" id="resultsList"></div>
+      </aside>
+      <div id="map"></div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    // Mock data — replace with your real dataset later
+    const facilities = [
+      {
+        id: 'oak-meadow',
+        name: 'Oak Meadow Assisted Living',
+        type: 'assisted_living',
+        city: 'Pelham, AL 35124',
+        price: '$3,250/mo',
+        beds: 'Studio–2BR',
+        phone: '(205) 555‑0182',
+        lat: 33.3186, lon: -86.8025,
+        img: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=1200&auto=format&fit=crop'
+      },
+      {
+        id: 'riverbend-snf',
+        name: 'Riverbend Skilled Nursing',
+        type: 'snf',
+        city: 'Hoover, AL 35244',
+        price: 'Medicare/Medicaid',
+        beds: '120 beds • SNF',
+        phone: '(205) 555‑0128',
+        lat: 33.3768, lon: -86.8250,
+        img: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?q=80&w=1200&auto=format&fit=crop'
+      },
+      {
+        id: 'cahaba-il',
+        name: 'Cahaba Independent Living',
+        type: 'independent_living',
+        city: 'Birmingham, AL 35209',
+        price: '$2,150/mo',
+        beds: '1–2BR • 55+',
+        phone: '(205) 555‑0142',
+        lat: 33.4708, lon: -86.8000,
+        img: 'https://images.unsplash.com/photo-1523217582562-09d0def993a6?q=80&w=1200&auto=format&fit=crop'
+      },
+      {
+        id: 'shades-creek-ret',
+        name: 'Shades Creek Retirement',
+        type: 'retirement',
+        city: 'Homewood, AL 35209',
+        price: '$3,100/mo',
+        beds: '1–2BR • 55+',
+        phone: '(205) 555‑0155',
+        lat: 33.4719, lon: -86.7911,
+        img: 'https://images.unsplash.com/photo-1502005229762-cf1b2da7c52f?q=80&w=1200&auto=format&fit=crop'
+      },
+      {
+        id: 'cahaba-hospice',
+        name: 'Cahaba Hospice Care',
+        type: 'hospice',
+        city: 'Birmingham, AL 35233',
+        price: 'Covered by Medicare',
+        beds: 'In‑home & inpatient',
+        phone: '(205) 555‑0199',
+        lat: 33.5097, lon: -86.7999,
+        img: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop'
+      }
+    ];
+
+    // Read query params
+    const params = new URLSearchParams(location.search);
+    const q = params.get('q') || '';
+    const type = params.get('type') || 'assisted_living';
+
+    // Title/subtitle
+    const title = document.getElementById('resultsTitle');
+    const subtitle = document.getElementById('resultsSub');
+    const typeLabel = {
+      assisted_living: 'Assisted Living',
+      snf: 'Nursing Home / Skilled Nursing Facility',
+      independent_living: 'Independent Living',
+      retirement: 'Retirement Communities',
+      age_restricted_apts: 'Age‑Restricted Apartments',
+      home_health: 'Home Healthcare',
+      hospice: 'Hospice'
+    }[type] || 'Care Options';
+
+    title.textContent = typeLabel + ' near ' + (q || 'your search');
+    subtitle.textContent = 'Showing sample results. Replace with live data from your directory.';
+
+    // Filter list
+    const filtered = facilities.filter(f => f.type === type || type === 'all');
+
+    // Build list UI
+    const listEl = document.getElementById('resultsList');
+    listEl.innerHTML = filtered.map(f => `
+      <div class="list-item" data-id="${f.id}">
+        <img src="${f.img}" alt="${f.name}">
+        <div>
+          <div style="font-weight:600">${f.name}</div>
+          <div class="section-sub" style="margin:2px 0 6px">${f.city}</div>
+          <div style="font-size:.92rem">${f.price} • ${f.beds}</div>
+          <div class="section-sub">${f.phone}</div>
+        </div>
+      </div>
+    `).join('');
+
+    // Map
+    const map = L.map('map').setView([33.5186, -86.8104], 11); // Birmingham area
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const markers = new Map();
+    filtered.forEach(f => {
+      const m = L.marker([f.lat, f.lon]).addTo(map).bindPopup(\`
+        <div style="display:grid;grid-template-columns:120px 1fr;gap:8px;align-items:center">
+          <img src="\${f.img}" style="width:120px;height:80px;object-fit:cover;border-radius:6px"/>
+          <div>
+            <div style="font-weight:600">\${f.name}</div>
+            <div style="color:#6b7280">\${f.city}</div>
+            <div>\${f.price} • \${f.beds}</div>
+            <div style="color:#64748b">\${f.phone}</div>
+          </div>
+        </div>
+      \`);
+      markers.set(f.id, m);
+    });
+
+    // Fit bounds
+    const bounds = L.latLngBounds(filtered.map(f => [f.lat, f.lon]));
+    if (filtered.length) map.fitBounds(bounds.pad(0.2));
+
+    // Click list -> open marker
+    listEl.addEventListener('click', (e) => {
+      const item = e.target.closest('.list-item');
+      if (!item) return;
+      const id = item.dataset.id;
+      const m = markers.get(id);
+      if (m) {
+        map.setView(m.getLatLng(), 13);
+        m.openPopup();
+      }
+    });
+  </script>
+</body>
+</html>

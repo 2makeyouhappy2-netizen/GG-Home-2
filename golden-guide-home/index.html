@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Golden Guide — Find Senior Care Near You</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-icon">🧭</span>
+        <span class="brand-name">The Golden Guide</span>
+      </a>
+      <nav class="main-nav">
+        <a href="providers.html">For Providers</a>
+        <a href="veterans.html">Veterans Guide</a>
+        <a href="fit.html">Help Finding the Right Fit for Me</a>
+        <a href="resources.html">Resources</a>
+        <a class="cta" href="signin.html">Sign In</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" role="img" aria-label="Welcoming home exterior">
+      <!-- background handled in CSS -->
+    </div>
+    <div class="container hero-content">
+      <h1 class="hero-title">Dream it.<br/>Find it. Choose it.</h1>
+      <p class="hero-sub">Start with your city, address, neighborhood, or ZIP to discover nearby care options.</p>
+
+      <!-- Category Tabs -->
+      <div class="category-tabs" id="categoryTabs" aria-label="Care categories" role="tablist">
+        <button class="tab active" data-type="assisted_living" role="tab">Assisted Living Facility</button>
+        <button class="tab" data-type="snf" role="tab">Nursing Home – Skilled Nursing Facility</button>
+        <button class="tab" data-type="independent_living" role="tab">Independent Living Facilities</button>
+        <button class="tab" data-type="retirement" role="tab">Retirement Communities</button>
+        <button class="tab" data-type="age_restricted_apts" role="tab">Age‑Restricted Apartment Complex</button>
+        <button class="tab" data-type="home_health" role="tab">Home Healthcare</button>
+        <button class="tab" data-type="hospice" role="tab">Hospice</button>
+      </div>
+
+      <!-- Search -->
+      <form id="searchForm" class="search-bar" role="search" aria-label="Find care">
+        <input id="q" type="text" placeholder="Enter a city, address, neighborhood, or ZIP" aria-label="Search location" required/>
+        <button type="submit" aria-label="Search">
+          <span class="search-icon">🔎</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Trending cards -->
+  <section class="container trending">
+    <h2 class="section-title">Trending Communities near Birmingham, AL</h2>
+    <p class="section-sub">Viewed and saved the most in the area over the past 24 hours</p>
+    <div id="trendingGrid" class="card-grid"></div>
+  </section>
+
+  <!-- Resources / Popular Guides -->
+  <section class="resources">
+    <div class="container">
+      <h2 class="section-title">Popular Guides & Resources</h2>
+      <div class="resource-grid">
+        <a class="resource-card" href="resources.html#paying">
+          <h3>How to Pay for Care</h3>
+          <p>Medicare vs Medicaid, private pay, long‑term care insurance, and practical budgeting tips.</p>
+        </a>
+        <a class="resource-card" href="veterans.html">
+          <h3>Veterans Benefits</h3>
+          <p>Understand VA Aid & Attendance and how to apply, with Alabama‑specific resources.</p>
+        </a>
+        <a class="resource-card" href="resources.html#hospice">
+          <h3>Is It Time for Hospice?</h3>
+          <p>Clinical signs, eligibility, and compassionate next steps for families.</p>
+        </a>
+        <a class="resource-card" href="fit.html">
+          <h3>Personalized Matching</h3>
+          <p>Answer a few questions and we’ll match you with communities that fit your needs.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© <span id="year"></span> The Golden Guide</div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
